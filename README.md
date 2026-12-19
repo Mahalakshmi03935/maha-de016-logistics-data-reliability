@@ -148,7 +148,8 @@ Detailed evidence: [`evidence/test_results.json`](evidence/test_results.json), [
 ├── docs/
 │   ├── architecture.md                layers, rules, point-in-time and idempotency design
 │   ├── implementation_notes.md        limitations and platform notes
-│   └── demo_script.md                 5–7 minute walkthrough
+│   ├── demo_script.md                 5–7 minute walkthrough
+│   └── DE-016_Reliability_POC.pptx       7-slide summary deck
 └── evidence/
     ├── test_results.json              evidence recorded by the 9 tests
     └── workspace_summary.json         row counts, run health, quarantine, anomalies, incidents from the final run
