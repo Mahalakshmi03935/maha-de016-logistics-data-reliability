@@ -1,0 +1,388 @@
+{
+ "generated_from": "final clean job run 757950143060875",
+ "summary": {
+  "object_row_counts": [
+   {
+    "o": "bronze.shipments_raw",
+    "n": "491"
+   },
+   {
+    "o": "bronze.delivery_events_raw",
+    "n": "1986"
+   },
+   {
+    "o": "silver.shipments_clean",
+    "n": "180"
+   },
+   {
+    "o": "silver.delivery_events_clean",
+    "n": "719"
+   },
+   {
+    "o": "silver.quarantine_records",
+    "n": "40"
+   },
+   {
+    "o": "gold.shipment_features",
+    "n": "544"
+   },
+   {
+    "o": "gold.delivery_performance",
+    "n": "60"
+   },
+   {
+    "o": "gold.operational_risk",
+    "n": "544"
+   },
+   {
+    "o": "monitoring.pipeline_runs",
+    "n": "29"
+   },
+   {
+    "o": "monitoring.data_quality_results",
+    "n": "191"
+   },
+   {
+    "o": "monitoring.pipeline_errors",
+    "n": "1"
+   },
+   {
+    "o": "monitoring.incident_explanations",
+    "n": "2"
+   },
+   {
+    "o": "monitoring.test_results",
+    "n": "9"
+   }
+  ],
+  "run_health": [
+   {
+    "batch_id": "B001",
+    "attempt_no": "1",
+    "status": "SUCCESS",
+    "input_rows": "769",
+    "accepted_rows": "769",
+    "accepted_new": "769",
+    "accepted_already_present": "0",
+    "quarantined_rows": "0",
+    "duplicate_count": "0"
+   },
+   {
+    "batch_id": "B001",
+    "attempt_no": "2",
+    "status": "SUCCESS",
+    "input_rows": "769",
+    "accepted_rows": "769",
+    "accepted_new": "0",
+    "accepted_already_present": "769",
+    "quarantined_rows": "0",
+    "duplicate_count": "769"
+   },
+   {
+    "batch_id": "B001",
+    "attempt_no": "3",
+    "status": "SUCCESS",
+    "input_rows": "769",
+    "accepted_rows": "769",
+    "accepted_new": "0",
+    "accepted_already_present": "769",
+    "quarantined_rows": "0",
+    "duplicate_count": "769"
+   },
+   {
+    "batch_id": "B002",
+    "attempt_no": "1",
+    "status": "SUCCESS_WITH_QUARANTINE",
+    "input_rows": "111",
+    "accepted_rows": "96",
+    "accepted_new": "96",
+    "accepted_already_present": "0",
+    "quarantined_rows": "15",
+    "duplicate_count": "2"
+   },
+   {
+    "batch_id": "B003",
+    "attempt_no": "1",
+    "status": "SUCCESS",
+    "input_rows": "34",
+    "accepted_rows": "34",
+    "accepted_new": "34",
+    "accepted_already_present": "0",
+    "quarantined_rows": "0",
+    "duplicate_count": "0"
+   },
+   {
+    "batch_id": "B004",
+    "attempt_no": "1",
+    "status": "FAILED",
+    "input_rows": "25",
+    "accepted_rows": null,
+    "accepted_new": null,
+    "accepted_already_present": null,
+    "quarantined_rows": "25",
+    "duplicate_count": null
+   }
+  ],
+  "success_rate": [
+   {
+    "runs": "6",
+    "failed_runs": "1",
+    "completion_rate": "0.8333",
+    "replay_runs": "2"
+   }
+  ],
+  "quarantine_summary": [
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "DUPLICATE_IN_BATCH",
+    "quarantined_rows": "1",
+    "example_reason": "event_id E0151-1 appears more than once in the batch; first occurrence kept",
+    "example_key": "E0151-1"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "FUTURE_EVENT",
+    "quarantined_rows": "1",
+    "example_reason": "event_timestamp is later than the batch availability time",
+    "example_key": "EX-5"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "INVALID_EVENT_TIMESTAMP",
+    "quarantined_rows": "1",
+    "example_reason": "event_timestamp is not a valid timestamp: 2026-02-30 25:61:00",
+    "example_key": "EX-2"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "INVALID_EVENT_TYPE",
+    "quarantined_rows": "1",
+    "example_reason": "event_type not allowed: TELEPORTED",
+    "example_key": "EX-3"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "MISSING_EVENT_ID",
+    "quarantined_rows": "2",
+    "example_reason": "event_id is null or blank",
+    "example_key": null
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "MISSING_SHIPMENT_ID",
+    "quarantined_rows": "1",
+    "example_reason": "shipment_id is null or blank",
+    "example_key": "EX-1"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "ORPHAN_SHIPMENT",
+    "quarantined_rows": "1",
+    "example_reason": "shipment_id not found in silver.shipments_clean or this batch: S9999",
+    "example_key": "EX-4"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "event",
+    "rule_code": "PARSE_ERROR",
+    "quarantined_rows": "1",
+    "example_reason": "raw line is not a parseable JSON object",
+    "example_key": null
+   },
+   {
+    "batch_id": "B002",
+    "entity": "shipment",
+    "rule_code": "DUPLICATE_IN_BATCH",
+    "quarantined_rows": "1",
+    "example_reason": "shipment_id S0151 appears more than once in the batch; first occurrence kept",
+    "example_key": "S0151"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "shipment",
+    "rule_code": "INVALID_CREATED_AT",
+    "quarantined_rows": "1",
+    "example_reason": "shipment_created_at is not a valid timestamp: 2026-13-45 99:99:99",
+    "example_key": "S0901"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "shipment",
+    "rule_code": "INVALID_SERVICE_LEVEL",
+    "quarantined_rows": "1",
+    "example_reason": "service_level not allowed: TELEPORT",
+    "example_key": "S0904"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "shipment",
+    "rule_code": "INVALID_WEIGHT",
+    "quarantined_rows": "2",
+    "example_reason": "declared_weight_kg invalid or out of range: -5",
+    "example_key": "S0902"
+   },
+   {
+    "batch_id": "B002",
+    "entity": "shipment",
+    "rule_code": "MISSING_SHIPMENT_ID",
+    "quarantined_rows": "1",
+    "example_reason": "shipment_id is null or blank",
+    "example_key": null
+   },
+   {
+    "batch_id": "B004",
+    "entity": "event",
+    "rule_code": "INVALID_EVENT_TIMESTAMP",
+    "quarantined_rows": "20",
+    "example_reason": "event_timestamp is not a valid timestamp: 1797359400",
+    "example_key": "E9000"
+   },
+   {
+    "batch_id": "B004",
+    "entity": "shipment",
+    "rule_code": "BATCH_SCHEMA_INCOMPATIBLE",
+    "quarantined_rows": "5",
+    "example_reason": "shipment: unapproved additive column(s) ['carrier_notes']; event: INVALID_EVENT_TIMESTAMP failed for 20/20 rows (>= 50%) - incompatible type change",
+    "example_key": "S0181"
+   }
+  ],
+  "freshness": [
+   {
+    "batch_id": "B001",
+    "events": "619",
+    "late_events": "0",
+    "late_rate": "0.0",
+    "max_arrival_delay_hours": "262.0"
+   },
+   {
+    "batch_id": "B002",
+    "events": "76",
+    "late_events": "6",
+    "late_rate": "0.0789",
+    "max_arrival_delay_hours": "255.0"
+   },
+   {
+    "batch_id": "B003",
+    "events": "24",
+    "late_events": "0",
+    "late_rate": "0.0",
+    "max_arrival_delay_hours": "24.0"
+   }
+  ],
+  "anomalies": [
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-12 00:00:00",
+    "shipment_id": "S0007",
+    "delay_hours": "150.0",
+    "baseline_n": "140",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "16.111"
+   },
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-12 00:00:00",
+    "shipment_id": "S0042",
+    "delay_hours": "160.0",
+    "baseline_n": "140",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "17.222"
+   },
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-12 00:00:00",
+    "shipment_id": "S0111",
+    "delay_hours": "170.0",
+    "baseline_n": "140",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "18.333"
+   },
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-17 00:00:00",
+    "shipment_id": "S0007",
+    "delay_hours": "150.0",
+    "baseline_n": "146",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "16.111"
+   },
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-17 00:00:00",
+    "shipment_id": "S0042",
+    "delay_hours": "160.0",
+    "baseline_n": "146",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "17.222"
+   },
+   {
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-17 00:00:00",
+    "shipment_id": "S0111",
+    "delay_hours": "170.0",
+    "baseline_n": "146",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "18.333"
+   },
+   {
+    "snapshot_id": "asof=2026-12-16 00:00:00|kc=2026-12-16 00:00:00",
+    "shipment_id": "S0007",
+    "delay_hours": "150.0",
+    "baseline_n": "162",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "16.111"
+   },
+   {
+    "snapshot_id": "asof=2026-12-16 00:00:00|kc=2026-12-16 00:00:00",
+    "shipment_id": "S0042",
+    "delay_hours": "160.0",
+    "baseline_n": "162",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "17.222"
+   },
+   {
+    "snapshot_id": "asof=2026-12-16 00:00:00|kc=2026-12-16 00:00:00",
+    "shipment_id": "S0111",
+    "delay_hours": "170.0",
+    "baseline_n": "162",
+    "baseline_q1": "-4.0",
+    "baseline_q3": "5.0",
+    "threshold": "24.0",
+    "anomaly_score": "18.333"
+   }
+  ],
+  "incidents": [
+   {
+    "batch_id": "B002",
+    "run_status": "SUCCESS_WITH_QUARANTINE",
+    "explanation_source": "AI_ai_gen",
+    "human_approval_required": "true",
+    "final_explanation": "1. Incident summary: The data pipeline run (run_id: \"9edaf934-fcbd-4725-9bb1-b3723bc25ac0\") completed with a status of \"SUCCESS_WITH_QUARANTINE\", indicating that some records failed quality checks and were quarantined.\n\n2. Evidence cited: The \"status\" field has a value of \"SUCCESS_WITH_QUARANTINE\", and the \"quarantined_count\" field has a value of \"15\".\n\n3. Likely cause - HYPOTHESIS: Data quality issues, as evidenced by the \"failed_quality_checks\" field, which lists multiple rule failures.\n\n4. Recommended next action: Investigate the quarantined records in \"raja_b.silver.quarantine_records\" to determine the root cause of the quality check failures.\n\n5. Human approval required: Yes, to review and resolve the quarantined records."
+   },
+   {
+    "batch_id": "B004",
+    "run_status": "FAILED",
+    "explanation_source": "AI_ai_gen",
+    "human_approval_required": "true",
+    "final_explanation": "(1) Incident summary: Batch B004 failed due to schema incompatibility issues.\n(2) Evidence cited: \"error_code\": \"SCHEMA_INCOMPATIBLE\", \"error_message\": \"shipment: unapproved additive column(s) ['carrier_notes']\".\n(3) Likely cause - HYPOTHESIS: Incompatible schema changes, such as adding 'carrier_notes' column or changing event timestamp type.\n(4) Recommended next action: Review schema changes and validate data for 'carrier_notes' and event timestamp.\n(5) Human approval is required: Yes."
+   }
+  ]
+ }
+}

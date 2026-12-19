@@ -1,0 +1,6 @@
+shipment_id,origin,destination,shipment_created_at,promised_delivery_at,carrier_id,service_level,declared_weight_kg,carrier_notes
+S0181,Kochi,Mumbai,2026-12-04 20:00:00,2026-12-07 08:00:00,C04,STANDARD,215.0,n/a
+S0182,Kochi,Mumbai,2026-12-04 20:00:00,2026-12-07 08:00:00,C04,STANDARD,215.0,n/a
+S0183,Kochi,Mumbai,2026-12-04 20:00:00,2026-12-07 08:00:00,C04,STANDARD,215.0,n/a
+S0184,Kochi,Mumbai,2026-12-04 20:00:00,2026-12-07 08:00:00,C04,STANDARD,215.0,n/a
+S0185,Kochi,Mumbai,2026-12-04 20:00:00,2026-12-07 08:00:00,C04,STANDARD,215.0,n/a

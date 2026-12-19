@@ -1,0 +1,19 @@
+bundle:
+  name: de016_logistics_reliability
+
+variables:
+  warehouse_id:
+    description: Serverless SQL warehouse `raja_b` (2X-Small) used by the dashboard and the app
+    default: c075de1aabec6087
+  app_name:
+    description: Databricks App name (workspace-global, max 30 chars, lowercase letters/digits/hyphens)
+    default: de016-ops-${workspace.current_user.domain_friendly_name}
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://diggibyte.databricks.com

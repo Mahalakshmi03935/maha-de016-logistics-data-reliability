@@ -1,0 +1,58 @@
+{
+  "extreme_delay_shipments": [
+    "S0007",
+    "S0042",
+    "S0111"
+  ],
+  "late_event_ids": [
+    "E0001-3",
+    "E0002-5",
+    "E0003-6",
+    "E0004-4",
+    "E0008-3",
+    "E0009-4"
+  ],
+  "faults": {
+    "DUPLICATE_IN_BATCH_shipment": [
+      "S0151"
+    ],
+    "MISSING_SHIPMENT_ID_shipment": [
+      "<blank>"
+    ],
+    "INVALID_CREATED_AT": [
+      "S0901"
+    ],
+    "INVALID_WEIGHT": [
+      "S0902",
+      "S0903"
+    ],
+    "INVALID_SERVICE_LEVEL": [
+      "S0904"
+    ],
+    "DUPLICATE_IN_BATCH_event": [
+      "E0151-1"
+    ],
+    "MISSING_EVENT_ID": [
+      "<blank>",
+      "<null>"
+    ],
+    "MISSING_SHIPMENT_ID_event": [
+      "EX-1"
+    ],
+    "INVALID_EVENT_TIMESTAMP": [
+      "EX-2"
+    ],
+    "INVALID_EVENT_TYPE": [
+      "EX-3"
+    ],
+    "ORPHAN_SHIPMENT": [
+      "EX-4"
+    ],
+    "FUTURE_EVENT": [
+      "EX-5"
+    ],
+    "PARSE_ERROR": [
+      "EX-6"
+    ]
+  }
+}

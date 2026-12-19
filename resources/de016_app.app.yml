@@ -1,0 +1,13 @@
+resources:
+  apps:
+    de016_ops:
+      name: ${var.app_name}
+      description: DE-016 exception-review app - read-only investigation of runs, quarantine, anomalies, incidents; simulated approvals recorded in raja_b.monitoring.approval_audit
+      source_code_path: ../app
+      user_api_scopes:
+        - sql
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

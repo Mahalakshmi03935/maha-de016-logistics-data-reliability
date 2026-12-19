@@ -1,0 +1,866 @@
+{
+ "datasets": [
+  {
+   "name": "ds_kpi",
+   "displayName": "Run KPIs",
+   "queryLines": [
+    "SELECT runs, failed_runs, completion_rate, replay_runs\n",
+    "FROM v_run_success_rate\n"
+   ]
+  },
+  {
+   "name": "ds_runs",
+   "displayName": "Rows by run",
+   "queryLines": [
+    "SELECT concat(batch_id, ' #', attempt_no) AS run_label, batch_id, attempt_no, status, input_rows, accepted_rows, quarantined_rows, duplicate_count\n",
+    "FROM v_layer_counts\n",
+    "ORDER BY batch_id, attempt_no\n"
+   ]
+  },
+  {
+   "name": "ds_quar",
+   "displayName": "Quarantine by rule",
+   "queryLines": [
+    "SELECT concat(entity, ': ', rule_code) AS entity_rule, batch_id, quarantined_rows, example_reason\n",
+    "FROM v_quarantine_summary\n",
+    "ORDER BY quarantined_rows DESC\n"
+   ]
+  },
+  {
+   "name": "ds_fresh",
+   "displayName": "Freshness",
+   "queryLines": [
+    "SELECT batch_id, events, late_events, max_arrival_delay_hours\n",
+    "FROM v_freshness\n",
+    "ORDER BY batch_id\n"
+   ]
+  },
+  {
+   "name": "ds_anom",
+   "displayName": "Anomalies",
+   "queryLines": [
+    "SELECT snapshot_id, shipment_id, delay_hours, baseline_n, baseline_q1, baseline_q3, threshold, anomaly_score, anomaly_reason\n",
+    "FROM v_anomalies\n",
+    "WHERE snapshot_id LIKE 'asof=2026-12-12%kc=2026-12-12%'\n",
+    "ORDER BY anomaly_score DESC\n"
+   ]
+  },
+  {
+   "name": "ds_risk",
+   "displayName": "High risk",
+   "queryLines": [
+    "SELECT shipment_id, carrier_id, risk_score, risk_level, is_anomaly, is_overdue_undelivered, missing_event_indicator, latest_event_type\n",
+    "FROM v_high_risk_shipments\n",
+    "WHERE snapshot_id LIKE 'asof=2026-12-16%'\n",
+    "ORDER BY risk_score DESC\n"
+   ]
+  },
+  {
+   "name": "ds_inc",
+   "displayName": "Incidents",
+   "queryLines": [
+    "SELECT batch_id, run_status, error_code, quarantined_count, explanation_source, human_approval_required, final_explanation\n",
+    "FROM v_recent_incidents\n",
+    "ORDER BY batch_id\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "overview",
+   "displayName": "Pipeline reliability",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "header",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# DE-016 Logistics Pipeline Reliability\n",
+        "\n",
+        "Run health, data quality, quarantine, freshness, anomalies and incidents for the logistics feature pipeline (catalog raja_b). Counts reconcile: input rows = accepted + quarantined. Anomaly scores are a POC IQR heuristic."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-runs",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpi",
+         "fields": [
+          {
+           "name": "runs",
+           "expression": "`runs`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "runs",
+         "displayName": "Pipeline runs"
+        }
+       },
+       "frame": {
+        "title": "Pipeline runs",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-failed",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpi",
+         "fields": [
+          {
+           "name": "failed_runs",
+           "expression": "`failed_runs`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "failed_runs",
+         "displayName": "Failed runs (controlled)"
+        }
+       },
+       "frame": {
+        "title": "Failed runs (controlled)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 3,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-rate",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpi",
+         "fields": [
+          {
+           "name": "completion_rate",
+           "expression": "`completion_rate`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "completion_rate",
+         "displayName": "Completion rate",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "title": "Completion rate",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 3,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-replay",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpi",
+         "fields": [
+          {
+           "name": "replay_runs",
+           "expression": "`replay_runs`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "replay_runs",
+         "displayName": "Replay runs"
+        }
+       },
+       "frame": {
+        "title": "Replay runs",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 3,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "bar-rows",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_runs",
+         "fields": [
+          {
+           "name": "run_label",
+           "expression": "`run_label`"
+          },
+          {
+           "name": "input_rows",
+           "expression": "`input_rows`"
+          },
+          {
+           "name": "accepted_rows",
+           "expression": "`accepted_rows`"
+          },
+          {
+           "name": "quarantined_rows",
+           "expression": "`quarantined_rows`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "run_label",
+         "displayName": "Run",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "fields": [
+          {
+           "fieldName": "input_rows",
+           "displayName": "Input"
+          },
+          {
+           "fieldName": "accepted_rows",
+           "displayName": "Accepted"
+          },
+          {
+           "fieldName": "quarantined_rows",
+           "displayName": "Quarantined"
+          }
+         ]
+        }
+       },
+       "mark": {
+        "layout": "group"
+       },
+       "frame": {
+        "title": "Input vs accepted vs quarantined rows by run",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "bar-quar",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_quar",
+         "fields": [
+          {
+           "name": "entity_rule",
+           "expression": "`entity_rule`"
+          },
+          {
+           "name": "quarantined_rows",
+           "expression": "`quarantined_rows`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "fields": [
+          {
+           "fieldName": "quarantined_rows",
+           "displayName": "Rows"
+          }
+         ]
+        },
+        "y": {
+         "fieldName": "entity_rule",
+         "displayName": "Rule",
+         "scale": {
+          "type": "categorical"
+         }
+        }
+       },
+       "mark": {
+        "layout": "group"
+       },
+       "frame": {
+        "title": "Quarantined rows by rule",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 6,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "bar-late",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_fresh",
+         "fields": [
+          {
+           "name": "batch_id",
+           "expression": "`batch_id`"
+          },
+          {
+           "name": "events",
+           "expression": "`events`"
+          },
+          {
+           "name": "late_events",
+           "expression": "`late_events`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "batch_id",
+         "displayName": "Batch",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "fields": [
+          {
+           "fieldName": "events",
+           "displayName": "Events"
+          },
+          {
+           "fieldName": "late_events",
+           "displayName": "Late events"
+          }
+         ]
+        }
+       },
+       "mark": {
+        "layout": "group"
+       },
+       "frame": {
+        "title": "Late-arriving events retained, by batch",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 12,
+      "width": 4,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "tbl-runs",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_runs",
+         "fields": [
+          {
+           "name": "run_label",
+           "expression": "`run_label`"
+          },
+          {
+           "name": "status",
+           "expression": "`status`"
+          },
+          {
+           "name": "input_rows",
+           "expression": "`input_rows`"
+          },
+          {
+           "name": "accepted_rows",
+           "expression": "`accepted_rows`"
+          },
+          {
+           "name": "quarantined_rows",
+           "expression": "`quarantined_rows`"
+          },
+          {
+           "name": "duplicate_count",
+           "expression": "`duplicate_count`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "run_label",
+          "displayName": "Run"
+         },
+         {
+          "fieldName": "status",
+          "displayName": "Status"
+         },
+         {
+          "fieldName": "input_rows",
+          "displayName": "Input"
+         },
+         {
+          "fieldName": "accepted_rows",
+          "displayName": "Accepted"
+         },
+         {
+          "fieldName": "quarantined_rows",
+          "displayName": "Quarantined"
+         },
+         {
+          "fieldName": "duplicate_count",
+          "displayName": "Duplicates"
+         }
+        ]
+       },
+       "frame": {
+        "title": "Run audit (reconciliation)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 12,
+      "width": 8,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "tbl-anom",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anom",
+         "fields": [
+          {
+           "name": "shipment_id",
+           "expression": "`shipment_id`"
+          },
+          {
+           "name": "delay_hours",
+           "expression": "`delay_hours`"
+          },
+          {
+           "name": "baseline_n",
+           "expression": "`baseline_n`"
+          },
+          {
+           "name": "baseline_q1",
+           "expression": "`baseline_q1`"
+          },
+          {
+           "name": "baseline_q3",
+           "expression": "`baseline_q3`"
+          },
+          {
+           "name": "threshold",
+           "expression": "`threshold`"
+          },
+          {
+           "name": "anomaly_score",
+           "expression": "`anomaly_score`"
+          },
+          {
+           "name": "anomaly_reason",
+           "expression": "`anomaly_reason`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "shipment_id",
+          "displayName": "Shipment"
+         },
+         {
+          "fieldName": "delay_hours",
+          "displayName": "Delay h"
+         },
+         {
+          "fieldName": "baseline_n",
+          "displayName": "Baseline n"
+         },
+         {
+          "fieldName": "baseline_q1",
+          "displayName": "Q1"
+         },
+         {
+          "fieldName": "baseline_q3",
+          "displayName": "Q3"
+         },
+         {
+          "fieldName": "threshold",
+          "displayName": "Threshold"
+         },
+         {
+          "fieldName": "anomaly_score",
+          "displayName": "Score"
+         },
+         {
+          "fieldName": "anomaly_reason",
+          "displayName": "Reason"
+         }
+        ]
+       },
+       "frame": {
+        "title": "Anomalies (snapshot as-of 2026-12-12): delay vs IQR threshold",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 17,
+      "width": 12,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "tbl-risk",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_risk",
+         "fields": [
+          {
+           "name": "shipment_id",
+           "expression": "`shipment_id`"
+          },
+          {
+           "name": "carrier_id",
+           "expression": "`carrier_id`"
+          },
+          {
+           "name": "risk_score",
+           "expression": "`risk_score`"
+          },
+          {
+           "name": "risk_level",
+           "expression": "`risk_level`"
+          },
+          {
+           "name": "is_anomaly",
+           "expression": "`is_anomaly`"
+          },
+          {
+           "name": "is_overdue_undelivered",
+           "expression": "`is_overdue_undelivered`"
+          },
+          {
+           "name": "missing_event_indicator",
+           "expression": "`missing_event_indicator`"
+          },
+          {
+           "name": "latest_event_type",
+           "expression": "`latest_event_type`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "shipment_id",
+          "displayName": "Shipment"
+         },
+         {
+          "fieldName": "carrier_id",
+          "displayName": "Carrier"
+         },
+         {
+          "fieldName": "risk_score",
+          "displayName": "Risk"
+         },
+         {
+          "fieldName": "risk_level",
+          "displayName": "Level"
+         },
+         {
+          "fieldName": "is_anomaly",
+          "displayName": "Anomaly"
+         },
+         {
+          "fieldName": "is_overdue_undelivered",
+          "displayName": "Overdue"
+         },
+         {
+          "fieldName": "missing_event_indicator",
+          "displayName": "Missing events"
+         },
+         {
+          "fieldName": "latest_event_type",
+          "displayName": "Latest event"
+         }
+        ]
+       },
+       "frame": {
+        "title": "High-risk shipments (snapshot as-of 2026-12-16)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 22,
+      "width": 12,
+      "height": 4
+     }
+    },
+    {
+     "widget": {
+      "name": "tbl-inc",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_inc",
+         "fields": [
+          {
+           "name": "batch_id",
+           "expression": "`batch_id`"
+          },
+          {
+           "name": "run_status",
+           "expression": "`run_status`"
+          },
+          {
+           "name": "error_code",
+           "expression": "`error_code`"
+          },
+          {
+           "name": "quarantined_count",
+           "expression": "`quarantined_count`"
+          },
+          {
+           "name": "explanation_source",
+           "expression": "`explanation_source`"
+          },
+          {
+           "name": "human_approval_required",
+           "expression": "`human_approval_required`"
+          },
+          {
+           "name": "final_explanation",
+           "expression": "`final_explanation`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "batch_id",
+          "displayName": "Batch"
+         },
+         {
+          "fieldName": "run_status",
+          "displayName": "Run status"
+         },
+         {
+          "fieldName": "error_code",
+          "displayName": "Error"
+         },
+         {
+          "fieldName": "quarantined_count",
+          "displayName": "Quarantined"
+         },
+         {
+          "fieldName": "explanation_source",
+          "displayName": "Source"
+         },
+         {
+          "fieldName": "human_approval_required",
+          "displayName": "Approval needed"
+         },
+         {
+          "fieldName": "final_explanation",
+          "displayName": "Explanation"
+         }
+        ]
+       },
+       "frame": {
+        "title": "Incidents (AI summary grounded in monitoring evidence; deterministic fallback stored)",
+        "showTitle": true
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 26,
+      "width": 12,
+      "height": 8
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#FCFCFC",
+    "dark": "#1F272D"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "fontColor": {
+    "light": "#11171C",
+    "dark": "#E8ECF0"
+   },
+   "selectionColor": {
+    "light": "#2272B4",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#4E79A7",
+    "#F28E2C",
+    "#E15759",
+    "#76B7B2",
+    "#59A14F"
+   ],
+   "widgetHeaderAlignment": "LEFT"
+  }
+ }
+}

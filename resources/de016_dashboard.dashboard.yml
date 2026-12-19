@@ -1,0 +1,8 @@
+resources:
+  dashboards:
+    de016_reliability:
+      display_name: DE-016 Logistics Pipeline Reliability
+      file_path: ../dashboards/de016_reliability.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: raja_b
+      dataset_schema: monitoring

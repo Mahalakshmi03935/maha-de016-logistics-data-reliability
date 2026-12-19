@@ -1,0 +1,30 @@
+{
+  "B001": {
+    "available_at": "2026-12-12 00:00:00",
+    "window_start": "2026-12-01 00:00:00",
+    "mode": "happy",
+    "shipment_rows": 150,
+    "event_rows": 619
+  },
+  "B002": {
+    "available_at": "2026-12-15 00:00:00",
+    "window_start": "2026-12-12 00:00:00",
+    "mode": "faults_and_late",
+    "shipment_rows": 26,
+    "event_rows": 85
+  },
+  "B003": {
+    "available_at": "2026-12-16 00:00:00",
+    "window_start": "2026-12-15 00:00:00",
+    "mode": "additive_drift_approved",
+    "shipment_rows": 10,
+    "event_rows": 24
+  },
+  "B004": {
+    "available_at": "2026-12-17 00:00:00",
+    "window_start": "2026-12-16 00:00:00",
+    "mode": "incompatible_drift",
+    "shipment_rows": 5,
+    "event_rows": 20
+  }
+}

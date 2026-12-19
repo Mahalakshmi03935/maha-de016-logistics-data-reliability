@@ -1,0 +1,2 @@
+databricks-sdk>=0.40
+pytest>=8

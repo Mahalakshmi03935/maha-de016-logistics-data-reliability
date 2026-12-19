@@ -1,0 +1,22 @@
+{
+  "catalog": "raja_b",
+  "warehouse_id": "c075de1aabec6087",
+  "landing_volume": "/Volumes/raja_b/bronze/landing",
+  "schema_version": "v1",
+  "shipments": {
+    "expected_columns": ["shipment_id","origin","destination","shipment_created_at","promised_delivery_at","carrier_id","service_level","declared_weight_kg"],
+    "approved_additive_columns": ["priority_flag"]
+  },
+  "events": {
+    "expected_columns": ["event_id","shipment_id","event_type","event_timestamp","event_location","source_system"],
+    "approved_additive_columns": ["device_id"]
+  },
+  "allowed_event_types": ["PICKED_UP","IN_TRANSIT","DELAYED","DELIVERED"],
+  "allowed_service_levels": ["STANDARD","EXPRESS","ECONOMY"],
+  "weight_range_kg": [0.01, 50000],
+  "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+  "type_failure_batch_threshold": 0.5,
+  "anomaly": {"iqr_multiplier": 1.5, "min_baseline_n": 30, "min_threshold_hours": 24},
+  "risk_weights": {"anomaly": 0.6, "overdue_undelivered": 0.25, "missing_event": 0.15, "high_risk_at": 0.6},
+  "ai": {"enabled": true, "function": "ai_gen", "max_calls_total": 5}
+}

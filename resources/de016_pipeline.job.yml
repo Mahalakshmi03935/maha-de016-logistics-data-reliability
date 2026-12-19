@@ -1,0 +1,70 @@
+resources:
+  jobs:
+    de016_pipeline:
+      name: DE-016 Logistics Reliability Pipeline
+      description: Bronze -> Silver -> Gold with validation, quarantine, idempotent replay, schema gate, point-in-time features, IQR anomalies, incident explanations, dashboard views, tests. All data in catalog raja_b.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - name: clean_start
+          default: "true"     # true = drop this project's tables in raja_b first (demo / reproducible run)
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+            dependencies:
+              - databricks-sdk>=0.40
+              - pytest>=8
+      tasks:
+        - task_key: setup
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [setup, "{{job.parameters.clean_start}}"] }
+          environment_key: default
+        - task_key: ingest_b001_happy
+          depends_on: [{ task_key: setup }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [batch, B001] }
+          environment_key: default
+        - task_key: snapshot_a
+          depends_on: [{ task_key: ingest_b001_happy }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [gold, "2026-12-12 00:00:00"] }
+          environment_key: default
+        - task_key: replay_b001
+          depends_on: [{ task_key: snapshot_a }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [batch, B001] }
+          environment_key: default
+        - task_key: ingest_b002_faults_late
+          depends_on: [{ task_key: replay_b001 }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [batch, B002] }
+          environment_key: default
+        - task_key: ingest_b003_additive_drift
+          depends_on: [{ task_key: ingest_b002_faults_late }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [batch, B003] }
+          environment_key: default
+        - task_key: ingest_b004_controlled_failure
+          depends_on: [{ task_key: ingest_b003_additive_drift }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [batch, B004] }
+          environment_key: default
+        - task_key: snapshot_b
+          depends_on: [{ task_key: ingest_b004_controlled_failure }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [gold, "2026-12-16 00:00:00"] }
+          environment_key: default
+        - task_key: incident_b002
+          depends_on: [{ task_key: snapshot_b }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [incident, B002] }
+          environment_key: default
+        - task_key: incident_b004
+          depends_on: [{ task_key: incident_b002 }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [incident, B004] }
+          environment_key: default
+        - task_key: dashboard_views
+          depends_on: [{ task_key: incident_b004 }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [views] }
+          environment_key: default
+        - task_key: validate_tests
+          depends_on: [{ task_key: dashboard_views }]
+          spark_python_task: { python_file: ../jobs/run_task.py, parameters: [tests] }
+          environment_key: default
+      # Daily re-run is defined but PAUSED: with clean_start=true it rebuilds the demo data; flip to UNPAUSED deliberately.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Asia/Kolkata
+        pause_status: PAUSED

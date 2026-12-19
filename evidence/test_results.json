@@ -1,0 +1,329 @@
+{
+ "T1_happy_path": {
+  "status": "PASS",
+  "evidence": {
+   "bronze_shipments": 150,
+   "bronze_events": 619,
+   "silver_shipments": 150,
+   "silver_events": 619,
+   "gold_features": 150,
+   "quarantined": 0,
+   "trace_example": {
+    "event_id": "E0042-1",
+    "bronze_row_id": "bb746955dc976506f7d50f8aa70fee7c1156642ad0f50bf941859bdeee459924",
+    "source_file": "dbfs:/Volumes/raja_b/bronze/landing/B001/delivery_events.json",
+    "has_attempt": "true",
+    "snapshot_id": "asof=2026-12-12 00:00:00|kc=2026-12-12 00:00:00",
+    "shipment_id": "S0042",
+    "latest_event_type": "DELIVERED"
+   }
+  }
+ },
+ "T2_duplicate_replay": {
+  "status": "PASS",
+  "evidence": {
+   "silver_counts_before(ship,distinct,ev,distinct)": [
+    180,
+    180,
+    719,
+    719
+   ],
+   "after": [
+    180,
+    180,
+    719,
+    719
+   ],
+   "bronze_events_before": 1238,
+   "bronze_events_after": 1857,
+   "replay_run": {
+    "inserted": 0,
+    "unchanged": 769
+   },
+   "audit_rows": [
+    {
+     "attempt_no": "1",
+     "is_replay": "false",
+     "status": "SUCCESS",
+     "inserted_count": "769",
+     "unchanged_count": "0"
+    },
+    {
+     "attempt_no": "2",
+     "is_replay": "true",
+     "status": "SUCCESS",
+     "inserted_count": "0",
+     "unchanged_count": "769"
+    },
+    {
+     "attempt_no": "3",
+     "is_replay": "true",
+     "status": "SUCCESS",
+     "inserted_count": "0",
+     "unchanged_count": "769"
+    }
+   ],
+   "guarantee": "idempotent curated writes keyed on shipment_id/event_id (at-least-once ingestion + MERGE); Bronze deliberately retains each attempt"
+  }
+ },
+ "T3_invalid_records": {
+  "status": "PASS",
+  "evidence": {
+   "quarantine_by_rule": {
+    "event:INVALID_EVENT_TYPE": 1,
+    "event:INVALID_EVENT_TIMESTAMP": 1,
+    "event:ORPHAN_SHIPMENT": 1,
+    "event:MISSING_SHIPMENT_ID": 1,
+    "event:MISSING_EVENT_ID": 2,
+    "event:PARSE_ERROR": 1,
+    "event:FUTURE_EVENT": 1,
+    "event:DUPLICATE_IN_BATCH": 1,
+    "shipment:INVALID_SERVICE_LEVEL": 1,
+    "shipment:INVALID_WEIGHT": 2,
+    "shipment:INVALID_CREATED_AT": 1,
+    "shipment:MISSING_SHIPMENT_ID": 1,
+    "shipment:DUPLICATE_IN_BATCH": 1
+   },
+   "rows_missing_reason_or_lineage": 0,
+   "quarantine_rows_without_bronze_evidence": 0,
+   "valid_rows_continued(shipments,events)": [
+    20,
+    76
+   ]
+  }
+ },
+ "T4_schema_drift": {
+  "status": "PASS",
+  "evidence": {
+   "B003_approved_additive": {
+    "status": "SUCCESS",
+    "priority_flag_rows": 10,
+    "device_id_rows": 24,
+    "logged": [
+     "approved_additive_present=['device_id']"
+    ]
+   },
+   "B004_incompatible": {
+    "status": "FAILED",
+    "curated_rows_written": 0,
+    "bronze_rows_not_in_quarantine": 0,
+    "errors_logged": [
+     {
+      "error_code": "SCHEMA_INCOMPATIBLE",
+      "error_message": "shipment: unapproved additive column(s) ['carrier_notes']; event: INVALID_EVENT_TIMESTAMP failed for 20/20 rows (>= 50%) - incompatible type change"
+     }
+    ],
+    "failed_schema_checks": [
+     {
+      "entity": "shipment",
+      "rule_code": "SCHEMA_UNAPPROVED_COLUMNS",
+      "failed_count": "1",
+      "checked_count": "9",
+      "details": "unapproved=['carrier_notes']"
+     },
+     {
+      "entity": "event",
+      "rule_code": "SCHEMA_TYPE_COMPATIBILITY",
+      "failed_count": "20",
+      "checked_count": "20",
+      "details": "rule=INVALID_EVENT_TIMESTAMP"
+     }
+    ]
+   }
+  }
+ },
+ "T5_late_event_and_point_in_time": {
+  "status": "PASS",
+  "evidence": {
+   "snapshot_A": "asof=2026-12-12 00:00:00|kc=2026-12-12 00:00:00",
+   "digest_before_late_batch": "0352d456c34d475166c8631d97458f05e451b510d6b00e517dd8a8b6a14c1abc",
+   "digest_after_late_batch_rebuild_1": "0352d456c34d475166c8631d97458f05e451b510d6b00e517dd8a8b6a14c1abc",
+   "digest_rebuild_2": "0352d456c34d475166c8631d97458f05e451b510d6b00e517dd8a8b6a14c1abc",
+   "rows": 150,
+   "late_events_retained_and_labelled": 6,
+   "hindsight_snapshot_rows_that_would_change": 6,
+   "late_shipments_undelivered_in_snapshot_A": 6,
+   "late_shipments_delivered_in_later_snapshot_asof=2026-12-16 00:00:00|kc=2026-12-16 00:00:00": 6,
+   "snapshot_A_metadata": [
+    {
+     "as_of_timestamp": "2026-12-12T00:00:00.000Z",
+     "knowledge_cutoff": "2026-12-12T00:00:00.000Z",
+     "g": "2026-12-19T07:35:07.586Z"
+    }
+   ],
+   "rule": "visible iff event_time <= as_of AND available_at <= knowledge_cutoff"
+  }
+ },
+ "T6_anomaly": {
+  "status": "PASS",
+  "evidence": {
+   "method": "IQR heuristic: threshold=max(Q3+1.5*IQR, 24h); POC heuristic, not a calibrated model",
+   "injected": [
+    "S0007",
+    "S0042",
+    "S0111"
+   ],
+   "detected": [
+    "S0007",
+    "S0042",
+    "S0111"
+   ],
+   "true_positives": 3,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "status_counts": [
+    {
+     "anomaly_status": "NOT_APPLICABLE_UNDELIVERED",
+     "c": "10"
+    },
+    {
+     "anomaly_status": "NORMAL",
+     "c": "137"
+    },
+    {
+     "anomaly_status": "ANOMALY",
+     "c": "3"
+    }
+   ],
+   "detections": [
+    {
+     "shipment_id": "S0007",
+     "metric_value": "150.0",
+     "baseline_n": "140",
+     "baseline_q1": "-4.0",
+     "baseline_q3": "5.0",
+     "threshold": "24.0",
+     "anomaly_score": "16.111",
+     "anomaly_reason": "delay_hours 150.0 > threshold 24.0 (max(Q3 5.0 + 1.5 x IQR 9.0, min 24); baseline n=140)"
+    },
+    {
+     "shipment_id": "S0042",
+     "metric_value": "160.0",
+     "baseline_n": "140",
+     "baseline_q1": "-4.0",
+     "baseline_q3": "5.0",
+     "threshold": "24.0",
+     "anomaly_score": "17.222",
+     "anomaly_reason": "delay_hours 160.0 > threshold 24.0 (max(Q3 5.0 + 1.5 x IQR 9.0, min 24); baseline n=140)"
+    },
+    {
+     "shipment_id": "S0111",
+     "metric_value": "170.0",
+     "baseline_n": "140",
+     "baseline_q1": "-4.0",
+     "baseline_q3": "5.0",
+     "threshold": "24.0",
+     "anomaly_score": "18.333",
+     "anomaly_reason": "delay_hours 170.0 > threshold 24.0 (max(Q3 5.0 + 1.5 x IQR 9.0, min 24); baseline n=140)"
+    }
+   ]
+  }
+ },
+ "T6b_insufficient_baseline": {
+  "status": "PASS",
+  "evidence": {
+   "snapshot": "asof=2026-12-04 00:00:00|kc=2026-12-12 00:00:00",
+   "statuses": [
+    {
+     "anomaly_status": "NOT_APPLICABLE_UNDELIVERED",
+     "n": "17",
+     "c": "47"
+    },
+    {
+     "anomaly_status": "NOT_SCORED_INSUFFICIENT_BASELINE",
+     "n": "17",
+     "c": "17"
+    }
+   ],
+   "rows_with_fabricated_score": 0
+  }
+ },
+ "T7_reconciliation": {
+  "status": "PASS",
+  "evidence": {
+   "runs_checked": 6,
+   "reconciliation_check_failures": 0,
+   "runs": [
+    {
+     "batch_id": "B001",
+     "attempt_no": "1",
+     "status": "SUCCESS",
+     "source_count": "769",
+     "valid_count": "769",
+     "quarantined_count": "0",
+     "reconciles": true
+    },
+    {
+     "batch_id": "B001",
+     "attempt_no": "2",
+     "status": "SUCCESS",
+     "source_count": "769",
+     "valid_count": "769",
+     "quarantined_count": "0",
+     "reconciles": true
+    },
+    {
+     "batch_id": "B002",
+     "attempt_no": "1",
+     "status": "SUCCESS_WITH_QUARANTINE",
+     "source_count": "111",
+     "valid_count": "96",
+     "quarantined_count": "15",
+     "reconciles": true
+    },
+    {
+     "batch_id": "B003",
+     "attempt_no": "1",
+     "status": "SUCCESS",
+     "source_count": "34",
+     "valid_count": "34",
+     "quarantined_count": "0",
+     "reconciles": true
+    },
+    {
+     "batch_id": "B004",
+     "attempt_no": "1",
+     "status": "FAILED",
+     "source_count": "25",
+     "valid_count": null,
+     "quarantined_count": "25",
+     "reconciles": true
+    },
+    {
+     "batch_id": "B001",
+     "attempt_no": "3",
+     "status": "SUCCESS",
+     "source_count": "769",
+     "valid_count": "769",
+     "quarantined_count": "0",
+     "reconciles": true
+    }
+   ]
+  }
+ },
+ "T8_incident_explanation": {
+  "status": "PASS",
+  "evidence": {
+   "incidents": [
+    {
+     "batch_id": "B002",
+     "ai_status": "SUCCESS",
+     "explanation_source": "AI_ai_gen",
+     "human_approval_required": "true",
+     "L": "736"
+    },
+    {
+     "batch_id": "B004",
+     "ai_status": "SUCCESS",
+     "explanation_source": "AI_ai_gen",
+     "human_approval_required": "true",
+     "L": "491"
+    }
+   ],
+   "ai_function": "ai_gen",
+   "fallback": "deterministic template stored in fallback_explanation"
+  }
+ }
+}
